@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberShield — Security Admin Panel</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  </head>
+  <body>
+    <!-- TOP CYBERSECURITY ALERTS CAROUSEL TICKER -->
+    <div class="alert-ticker-wrap">
+      <div class="ticker-badge">
+        <i data-lucide="shield-alert" style="width: 14px; height: 14px"></i>
+        <span>Cyber Breach Alerts</span>
+      </div>
+      <div class="ticker-scroll-container">
+        <div id="ticker-scroll-content" class="ticker-scroll-content">
+          <!-- Dynamically rendered by script.js -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- ADMIN SECURITY GATE LOGIN MODAL -->
+    <div
+      id="admin-auth-modal"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-md"
+      style="display: none"
+    >
+      <div class="card w-full max-w-md p-8 slide-up relative">
+        <div class="flex items-center gap-3 mb-6">
+          <div
+            class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-rose-500/30"
+          >
+            <i
+              data-lucide="lock"
+              style="width: 24px; height: 24px; color: white"
+            ></i>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-white tracking-tight">
+              Admin Gate
+            </h2>
+            <p class="text-xs text-rose-400 font-mono">
+              System Administrator Access Control
+            </p>
+          </div>
+        </div>
+
+        <p class="text-xs text-gray-300 mb-5 leading-relaxed">
+          Please authenticate with administrator credentials to access central
+          security controls and system privileges.
+        </p>
+
+        <!-- Admin Login Form -->
+        <form id="admin-login-form" onsubmit="handleAdminLogin(event)">
+          <div class="space-y-4">
+            <div>
+              <label
+                class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5"
+                >Admin Username</label
+              >
+              <input
+                type="text"
+                id="admin-username-input"
+                class="input-field text-sm"
+                placeholder="admin@cybershield"
+                value="admin@cybershield"
+                required
+              />
+            </div>
+            <div>
+              <label
+                class="block text-xs font-semibold uppercase tracking-wider text-gray-400 mb-1.5"
+                >Admin Password</label
+              >
+              <input
+                type="password"
+                id="admin-password-input"
+                class="input-field text-sm"
+                placeholder="••••••••"
+                required
+                minlength="6"
+              />
+            </div>
+            <button
+              type="submit"
+              class="btn-primary w-full py-3 mt-2 flex items-center justify-center gap-2"
+            >
+              <i
+                data-lucide="shield-check"
+                style="width: 16px; height: 16px"
+              ></i>
+              Authenticate Administrator →
+            </button>
+
+            <div
+              class="p-3.5 rounded-xl bg-cyan-950/40 border border-cyan-500/30 text-center mt-3 space-y-1"
+            >
+              <p class="text-xs text-cyan-300 font-mono font-bold">
+                Admin Username:
+                <span class="text-white">admin@cybershield</span>
+              </p>
+              <p class="text-xs text-cyan-400 font-mono font-bold">
+                Admin Password: <span class="text-white">Admin@1992</span>
+              </p>
+            </div>
+
+            <div class="text-center pt-2">
+              <a
+                href="index.html"
+                class="text-xs text-gray-400 hover:text-cyan-400 flex items-center justify-center gap-1"
+              >
+                <i
+                  data-lucide="arrow-left"
+                  style="width: 13px; height: 13px"
+                ></i>
+                Return to Public Console
+              </a>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- TOP NAVIGATION BAR -->
+    <header class="top-bar">
+      <div
+        class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between"
+      >
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-md shadow-cyan-500/20"
+            >
+              <i
+                data-lucide="sliders"
+                style="width: 22px; height: 22px; color: white"
+              ></i>
+            </div>
+            <span class="text-xl font-extrabold text-white tracking-tight"
+              >CyberShield
+              <span class="text-xs font-mono text-cyan-400 font-normal"
+                >[ADMIN]</span
+              ></span
+            >
+          </div>
+
+          <!-- Navigation Links -->
+          <nav class="hidden md:flex items-center gap-2">
+            <a href="index.html" class="nav-link">
+              <i
+                data-lucide="layout-dashboard"
+                style="width: 16px; height: 16px"
+              ></i>
+              Dashboard
+            </a>
+            <a href="admin.html" id="nav-admin-link" class="nav-link active">
+              <i data-lucide="sliders" style="width: 16px; height: 16px"></i>
+              Admin Panel
+            </a>
+            <a href="user-details.html" class="nav-link">
+              <i data-lucide="users" style="width: 16px; height: 16px"></i> User
+              Directory
+            </a>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-4">
+          <span
+            id="admin-status-display"
+            class="text-xs font-mono font-bold text-emerald-400 bg-emerald-950/60 px-3 py-1 rounded-lg border border-emerald-500/30"
+          >
+            OPERATIONAL
+          </span>
+          <a
+            href="index.html"
+            class="btn-ghost text-xs flex items-center gap-1.5"
+          >
+            <i data-lucide="arrow-left" style="width: 14px; height: 14px"></i>
+            Back to Console
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN ADMIN CONTENT CONTAINER -->
+    <main
+      id="admin-main-content"
+      class="max-w-7xl mx-auto mt-8 px-6 pb-16 space-y-8"
+      style="display: none"
+    >
+      <!-- ADMIN HEADER BANNER -->
+      <div
+        class="card p-6 border-cyan-500/20 bg-gradient-to-r from-slate-900/90 via-slate-900/60 to-slate-900/90 flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
+      >
+        <div>
+          <div
+            class="flex items-center gap-2 text-xs font-mono text-cyan-400 mb-1"
+          >
+            <i data-lucide="shield-check" style="width: 16px; height: 16px"></i>
+            Elevated System Administrative Privileges
+          </div>
+          <h1 class="text-2xl font-extrabold text-white">
+            Central Security Administration
+          </h1>
+          <p class="text-xs text-gray-400 mt-1">
+            Manage live cybersecurity attack alert tickers, platform operational
+            status, threat vectors, and user data.
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3">
+          <button
+            onclick="
+              renderAdminAlertsList();
+              showToast('Refreshed administrative state', 'info');
+            "
+            class="btn-ghost text-xs"
+          >
+            <i data-lucide="refresh-cw" style="width: 14px; height: 14px"></i>
+            Refresh State
+          </button>
+          <a href="user-details.html" class="btn-primary text-xs">
+            <i data-lucide="users" style="width: 14px; height: 14px"></i> Manage
+            Users
+          </a>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-6">
+        <!-- COLUMN 1 & 2: TICKER ALERT MANAGER & SIMULATOR -->
+        <div class="lg:col-span-2 space-y-6">
+          <!-- SECTION 1: TICKER ALERT MANAGER -->
+          <section class="card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="section-title">
+                <i
+                  data-lucide="rss"
+                  style="width: 18px; height: 18px; color: #22d3ee"
+                ></i>
+                Top Cybersecurity Alert Marquee Manager
+              </h2>
+              <span class="text-xs font-mono text-gray-400"
+                >Live Marquee Broadcast</span
+              >
+            </div>
+            <p class="text-xs text-gray-400">
+              Add or remove custom breach alert messages shown in the scrolling
+              ticker on top of every page.
+            </p>
+
+            <!-- Form to add custom alert string -->
+            <form
+              onsubmit="handleAddAlert(event)"
+              class="p-4 rounded-xl bg-slate-900/60 border border-slate-800 space-y-3"
+            >
+              <div class="grid md:grid-cols-4 gap-3">
+                <div class="md:col-span-3">
+                  <label
+                    class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1"
+                    >Alert Message Text</label
+                  >
+                  <input
+                    id="alert-text-input"
+                    type="text"
+                    placeholder="e.g. CVE-2026-9901: Zero-Day vulnerability in Active Directory"
+                    class="input-field text-xs"
+                    required
+                  />
+                </div>
+                <div>
+                  <label
+                    class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1"
+                    >Severity Level</label
+                  >
+                  <select id="alert-level-select" class="input-field text-xs">
+                    <option value="critical">Critical (Red)</option>
+                    <option value="warning">Warning (Amber)</option>
+                    <option value="info">Info (Cyan)</option>
+                  </select>
+                </div>
+              </div>
+              <button type="submit" class="btn-primary text-xs w-full py-2.5">
+                <i
+                  data-lucide="plus-circle"
+                  style="width: 14px; height: 14px"
+                ></i>
+                Broadcast Alert to Top Ticker
+              </button>
+            </form>
+
+            <!-- Active Ticker List -->
+            <div class="space-y-2">
+              <h3
+                class="text-xs font-bold text-gray-300 uppercase tracking-wider font-mono"
+              >
+                Currently Broadcasted Strings
+              </h3>
+              <div
+                id="admin-alerts-list"
+                class="space-y-2 max-h-60 overflow-y-auto pr-1"
+              ></div>
+            </div>
+          </section>
+
+          <!-- SECTION 2: THREAT SIMULATION & ATTACK VECTORS -->
+          <section class="card card-red p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="section-title text-rose-300">
+                <i
+                  data-lucide="zap"
+                  style="width: 18px; height: 18px; color: #f43f5e"
+                ></i>
+                Threat & Cyber Attack Simulator
+              </h2>
+              <span class="text-xs font-mono text-rose-400"
+                >Security Audit Tool</span
+              >
+            </div>
+            <p class="text-xs text-gray-400">
+              Trigger test cybersecurity attack vectors to test platform
+              responsiveness and alert marquee feeds.
+            </p>
+
+            <div class="grid md:grid-cols-3 gap-3">
+              <button
+                onclick="triggerThreatSimulation('ddos')"
+                class="p-4 rounded-xl bg-slate-900/80 border border-rose-900/40 hover:border-rose-500/60 text-left space-y-1 transition-all group"
+              >
+                <div class="flex items-center justify-between">
+                  <span
+                    class="font-bold text-xs text-rose-300 group-hover:text-rose-200"
+                    >DDoS Flood</span
+                  >
+                  <i
+                    data-lucide="activity"
+                    style="width: 14px; height: 14px; color: #f43f5e"
+                  ></i>
+                </div>
+                <p class="text-[11px] text-gray-400">
+                  Simulate 45 Gbps volumetric traffic spike.
+                </p>
+              </button>
+
+              <button
+                onclick="triggerThreatSimulation('ransomware')"
+                class="p-4 rounded-xl bg-slate-900/80 border border-rose-900/40 hover:border-rose-500/60 text-left space-y-1 transition-all group"
+              >
+                <div class="flex items-center justify-between">
+                  <span
+                    class="font-bold text-xs text-rose-300 group-hover:text-rose-200"
+                    >Ransomware</span
+                  >
+                  <i
+                    data-lucide="file-warning"
+                    style="width: 14px; height: 14px; color: #f43f5e"
+                  ></i>
+                </div>
+                <p class="text-[11px] text-gray-400">
+                  Simulate file encryption outbreak alert.
+                </p>
+              </button>
+
+              <button
+                onclick="triggerThreatSimulation('phishing')"
+                class="p-4 rounded-xl bg-slate-900/80 border border-amber-900/40 hover:border-amber-500/60 text-left space-y-1 transition-all group"
+              >
+                <div class="flex items-center justify-between">
+                  <span
+                    class="font-bold text-xs text-amber-300 group-hover:text-amber-200"
+                    >Phishing Advisory</span
+                  >
+                  <i
+                    data-lucide="mail-warning"
+                    style="width: 14px; height: 14px; color: #f59e0b"
+                  ></i>
+                </div>
+                <p class="text-[11px] text-gray-400">
+                  Simulate credential harvesting campaign.
+                </p>
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <!-- COLUMN 3: SYSTEM CONTROLS & USERS OVERVIEW -->
+        <div class="space-y-6">
+          <!-- SYSTEM OPERATIONAL STATUS CONTROL -->
+          <section class="card p-6 space-y-4">
+            <h2 class="section-title">
+              <i
+                data-lucide="power"
+                style="width: 18px; height: 18px; color: #10b981"
+              ></i>
+              Operational Status
+            </h2>
+            <p class="text-xs text-gray-400">
+              Change platform global operational status level.
+            </p>
+
+            <div class="space-y-3">
+              <select
+                id="admin-status-select"
+                class="input-field text-xs font-semibold"
+                onchange="handleStatusChange()"
+              >
+                <option value="Operational">
+                  Operational (All Systems Nominal)
+                </option>
+                <option value="Degraded">
+                  Degraded (High Load / Active Scan)
+                </option>
+                <option value="Critical Emergency">
+                  Critical Emergency (Lockdown Mode)
+                </option>
+              </select>
+            </div>
+          </section>
+
+          <!-- AUDIT LOG CONSOLE -->
+          <section class="card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="section-title">
+                <i
+                  data-lucide="terminal"
+                  style="width: 18px; height: 18px; color: #22d3ee"
+                ></i>
+                Security Audit Console
+              </h2>
+              <button
+                onclick="clearAuditLogs()"
+                class="btn-ghost text-[10px] px-2 py-1"
+              >
+                Clear
+              </button>
+            </div>
+            <div
+              id="audit-log-terminal"
+              class="p-3 bg-black/70 rounded-xl border border-slate-800 h-44 overflow-y-auto space-y-1 font-mono"
+            >
+              <!-- Audit logs rendered by admin.js -->
+            </div>
+          </section>
+
+          <!-- USER DIRECTORY QUICK LIST -->
+          <section class="card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="section-title">
+                <i
+                  data-lucide="users"
+                  style="width: 18px; height: 18px; color: #6366f1"
+                ></i>
+                User Accounts (<span id="admin-user-count">0</span>)
+              </h2>
+              <a
+                href="user-details.html"
+                class="text-xs text-cyan-400 hover:underline"
+                >Full Directory →</a
+              >
+            </div>
+            <div
+              id="admin-users-list"
+              class="space-y-2 max-h-48 overflow-y-auto pr-1"
+            ></div>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <!-- SITE FOOTER -->
+    <footer class="site-footer">
+      <div class="max-w-7xl mx-auto px-6 text-center text-xs text-gray-500">
+        <p>
+          © 2026 CyberShield Security Operations • Lead Security Analyst:
+          <span class="text-cyan-400">Rohit Ghadge</span>
+        </p>
+      </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="admin.js"></script>
+  </body>
+</html>

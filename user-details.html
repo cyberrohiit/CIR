@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CyberShield — User Directory & Data Storage</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+</head>
+<body>
+
+  <!-- TOP CYBERSECURITY ALERTS CAROUSEL TICKER -->
+  <div class="alert-ticker-wrap">
+    <div class="ticker-badge">
+      <i data-lucide="shield-alert" style="width:14px;height:14px;"></i>
+      <span>Cyber Breach Alerts</span>
+    </div>
+    <div class="ticker-scroll-container">
+      <div id="ticker-scroll-content" class="ticker-scroll-content">
+        <!-- Dynamically rendered by script.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="top-bar">
+    <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center shadow-md shadow-cyan-500/20">
+            <i data-lucide="users" style="width:22px;height:22px;color:white;"></i>
+          </div>
+          <span class="text-xl font-extrabold text-white tracking-tight">CyberShield <span class="text-xs font-mono text-cyan-400 font-normal">[DATA STORE]</span></span>
+        </div>
+
+        <!-- Navigation Links -->
+        <nav class="hidden md:flex items-center gap-2">
+          <a href="index.html" class="nav-link">
+            <i data-lucide="layout-dashboard" style="width:16px;height:16px;"></i> Dashboard
+          </a>
+          <a href="admin.html" id="nav-admin-link" class="nav-link" style="display:none;">
+            <i data-lucide="sliders" style="width:16px;height:16px;"></i> Admin Panel
+          </a>
+          <a href="user-details.html" class="nav-link active">
+            <i data-lucide="users" style="width:16px;height:16px;"></i> User Directory
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex items-center gap-4">
+        <button onclick="toggleAddUserModal()" class="btn-primary text-xs flex items-center gap-1.5">
+          <i data-lucide="user-plus" style="width:14px;height:14px;"></i> Add User Record
+        </button>
+        <a href="index.html" class="btn-ghost text-xs flex items-center gap-1.5">
+          <i data-lucide="arrow-left" style="width:14px;height:14px;"></i> Console
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-7xl mx-auto mt-8 px-6 pb-16 space-y-8">
+    
+    <!-- HEADER BANNER & STATS -->
+    <div class="grid md:grid-cols-4 gap-4">
+      <div class="md:col-span-2 card p-6 border-cyan-500/20 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-mono text-cyan-400 mb-1">
+            <i data-lucide="database" style="width:16px;height:16px;"></i> Persistent LocalStorage User Directory
+          </div>
+          <h1 class="text-2xl font-extrabold text-white">User Accounts & Access Directory</h1>
+          <p class="text-xs text-gray-400 mt-1">Manage personnel records, roles, clearance levels, IP logs, linked infrastructure assets, and export platform data.</p>
+        </div>
+      </div>
+
+      <div class="card p-5 text-center flex flex-col justify-center">
+        <div id="stat-total-users" class="text-3xl font-extrabold text-cyan-400 font-heading">0</div>
+        <div class="text-[11px] text-gray-400 mt-1 font-semibold uppercase tracking-wider">Total Registered Accounts</div>
+      </div>
+
+      <div class="card p-5 text-center flex flex-col justify-center">
+        <div id="stat-high-clearance" class="text-3xl font-extrabold text-emerald-400 font-heading">0</div>
+        <div class="text-[11px] text-gray-400 mt-1 font-semibold uppercase tracking-wider">Level 5 Top Clearance</div>
+      </div>
+    </div>
+
+    <!-- TOOLBAR: SEARCH, FILTERS, EXPORT BUTTONS -->
+    <div class="card p-4 space-y-4">
+      <div class="flex flex-col lg:flex-row items-center justify-between gap-4">
+        
+        <!-- Search Input -->
+        <div class="w-full lg:w-96 relative">
+          <input type="text" oninput="handleSearchInput(event)" placeholder="Search users by name, email, department..." class="input-field text-xs pl-9">
+          <i data-lucide="search" style="width:16px;height:16px;position:absolute;left:10px;top:10px;color:#64748b;"></i>
+        </div>
+
+        <!-- Role Filter Pills -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="filter-role-all" onclick="filterByRole('all')" class="role-filter-btn btn-primary text-xs py-1.5 px-3">All Roles</button>
+          <button id="filter-role-lead-threat-analyst" onclick="filterByRole('Lead Threat Analyst')" class="role-filter-btn btn-ghost text-xs py-1.5 px-3">Threat Analysts</button>
+          <button id="filter-role-system-administrator" onclick="filterByRole('System Administrator')" class="role-filter-btn btn-ghost text-xs py-1.5 px-3">Administrators</button>
+          <button id="filter-role-security-specialist" onclick="filterByRole('Security Specialist')" class="role-filter-btn btn-ghost text-xs py-1.5 px-3">Specialists</button>
+        </div>
+
+        <!-- Export Buttons -->
+        <div class="flex items-center gap-2 w-full lg:w-auto justify-end">
+          <button onclick="exportUsersJSON()" class="btn-ghost text-xs flex items-center gap-1.5">
+            <i data-lucide="file-json" style="width:14px;height:14px;color:#22d3ee;"></i> Export JSON
+          </button>
+          <button onclick="exportUsersCSV()" class="btn-ghost text-xs flex items-center gap-1.5">
+            <i data-lucide="file-spreadsheets" style="width:14px;height:14px;color:#10b981;"></i> Export CSV
+          </button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- USER CARDS DIRECTORY GRID -->
+    <div id="user-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <!-- Dynamically populated by user-details.js -->
+    </div>
+
+  </main>
+
+  <!-- ADD USER RECORD MODAL -->
+  <div id="add-user-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md" style="display:none;">
+    <div class="card w-full max-w-lg p-6 slide-up space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="user-plus" style="width:18px;height:18px;color:#22d3ee;"></i> Add New User Record
+        </h2>
+        <button onclick="toggleAddUserModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+
+      <form onsubmit="handleCreateUserRecord(event)" class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Full Name</label>
+            <input id="new-user-name" type="text" placeholder="Alex Mercer" class="input-field text-xs" required>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Email Address</label>
+            <input id="new-user-email" type="email" placeholder="alex@company.com" class="input-field text-xs" required>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Account Password</label>
+            <input id="new-user-password" type="password" placeholder="••••••••" class="input-field text-xs" required minlength="6">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Assigned Role</label>
+            <select id="new-user-role" class="input-field text-xs">
+              <option value="Security Specialist">Security Specialist</option>
+              <option value="Lead Threat Analyst">Lead Threat Analyst</option>
+              <option value="SOC Operations Officer">SOC Operations Officer</option>
+              <option value="System Administrator">System Administrator</option>
+              <option value="Infrastructure Auditor">Infrastructure Auditor</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Department</label>
+            <select id="new-user-dept" class="input-field text-xs">
+              <option value="SOC Operations">SOC Operations</option>
+              <option value="Incident Response">Incident Response</option>
+              <option value="Cyber Security Operations">Cyber Security Operations</option>
+              <option value="Infrastructure & Cloud">Infrastructure & Cloud</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Security Clearance</label>
+            <select id="new-user-clearance" class="input-field text-xs">
+              <option value="Level 1 (Basic)">Level 1 (Basic)</option>
+              <option value="Level 2 (Confidential)">Level 2 (Confidential)</option>
+              <option value="Level 3 (Secret)">Level 3 (Secret)</option>
+              <option value="Level 4 (Top Secret)">Level 4 (Top Secret)</option>
+              <option value="Level 5 (Master Root)">Level 5 (Master Root)</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Static IP Address</label>
+          <input id="new-user-ip" type="text" placeholder="192.168.1.55" class="input-field text-xs">
+        </div>
+
+        <div>
+          <label class="block text-[11px] font-semibold text-gray-400 uppercase tracking-wider mb-1">Background Notes</label>
+          <textarea id="new-user-notes" placeholder="Special security credentials or access notes..." class="input-field text-xs h-16 resize-none"></textarea>
+        </div>
+
+        <div class="flex gap-2 pt-2">
+          <button type="submit" class="btn-primary text-xs flex-1 py-2.5">Save User to Local Data Store</button>
+          <button type="button" onclick="toggleAddUserModal()" class="btn-ghost text-xs py-2.5">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- INSPECT USER PROFILE MODAL -->
+  <div id="user-inspect-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-md" style="display:none;">
+    <div class="card w-full max-w-lg p-6 slide-up space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="shield-check" style="width:18px;height:18px;color:#22d3ee;"></i> Detailed User Profile & Security Audit
+        </h2>
+        <button onclick="closeInspectModal()" class="text-gray-400 hover:text-white"><i data-lucide="x" style="width:18px;height:18px;"></i></button>
+      </div>
+
+      <div id="user-inspect-body">
+        <!-- Rendered by user-details.js -->
+      </div>
+
+      <div class="flex justify-end pt-2 border-t border-slate-800">
+        <button onclick="closeInspectModal()" class="btn-ghost text-xs py-2 px-4">Close Inspector</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SITE FOOTER -->
+  <footer class="site-footer">
+    <div class="max-w-7xl mx-auto px-6 text-center text-xs text-gray-500">
+      <p>© 2026 CyberShield Security Operations • Lead Security Analyst: <span class="text-cyan-400">Rohit Ghadge</span></p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="user-details.js"></script>
+</body>
+</html>
